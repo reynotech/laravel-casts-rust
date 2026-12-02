@@ -1,0 +1,37 @@
+[package]
+name = "laravel-casts"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "Eloquent-style attribute casts for laravel-rust models: DateCast and DateTimeCast read, write and serialize a date column in a PHP format"
+authors = ["ReynoTECH"]
+keywords = ["laravel", "casts", "eloquent", "date", "php"]
+categories = ["date-and-time", "database"]
+repository = "https://github.com/reynotech/laravel-casts-rust"
+readme = "README.md"
+
+[lib]
+name = "laravel_casts"
+
+[package.metadata.docs.rs]
+features = ["mysql"]
+
+[features]
+# laravel-rust does not compile without a driver: enable the one the application uses.
+mysql = ["laravel/database-mysql"]
+postgres = ["laravel/database-postgres"]
+sqlite = ["laravel/database-sqlite"]
+
+[dependencies]
+laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database"] }
+php-dates = "0.2"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+laravel = { package = "laravel-rust", version = "0.1", default-features = false, features = ["database-mysql"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[lints.rust]
+unsafe_code = "forbid"
