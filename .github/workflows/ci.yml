@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --all -- --check
+
+  # laravel-rust does not compile without a driver, so each one is its own job; `dynamic` is off and on.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        driver: [mysql, postgres, sqlite]
+        extra: ["", ",dynamic"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.driver }}${{ matrix.extra }}
+      # The dev-dependency always turns MySQL on: only the library alone shows that this driver is enough.
+      - run: cargo check --locked --lib --features ${{ matrix.driver }}${{ matrix.extra }}
+      - run: cargo clippy --locked --features ${{ matrix.driver }}${{ matrix.extra }} --all-targets -- -D warnings
+      - run: cargo test --locked --features ${{ matrix.driver }}${{ matrix.extra }}
+      - run: cargo doc --locked --no-deps --features ${{ matrix.driver }}${{ matrix.extra }}
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+        ports:
+          - 33081:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -psecret"
+          --health-interval 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --features mysql --test mysql -- --ignored
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 20
+    env:
+      LARAVEL_CASTS_TEST_POSTGRES_URL: postgres://postgres:secret@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --features postgres --test postgres -- --ignored
+
+  msrv:
+    runs-on: ubuntu-latest
+    env:
+      # `rust-toolchain.toml` asks for stable.
+      RUSTUP_TOOLCHAIN: "1.99"
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.99 --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --locked --features mysql --all-targets
+      - run: cargo check --locked --features mysql,dynamic --all-targets
+
+  # `spatie-laravel-query-builder` pins exactly this version on its consumers.
+  oldest-laravel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: oldest-laravel
+      - run: sed -i 's/package = "laravel-rust", version = "0.1"/package = "laravel-rust", version = "=0.1.0"/' Cargo.toml
+      - run: cargo update -p laravel-rust --precise 0.1.0
+      - run: cargo test --features sqlite
+      - run: cargo test --features sqlite,dynamic
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      # What is published on crates.io cannot be taken back: only these paths may be in it.
+      - shell: bash
+        run: |
+          set -euo pipefail
+          cargo package --locked --list > "$RUNNER_TEMP/files.txt"
+          # Not `! grep`: `set -e` ignores a negated command, so it would only fail the job as the last line.
+          if grep -vE '^(\.cargo_vcs_info\.json|Cargo\.lock|Cargo\.toml|Cargo\.toml\.orig|README\.md|CHANGELOG\.md|LICENSE\.md|(src|benches)/.+\.rs)$' "$RUNNER_TEMP/files.txt"; then
+            echo "the files above must not be published" >&2
+            exit 1
+          fi
+      - run: cargo package --locked --features mysql,dynamic

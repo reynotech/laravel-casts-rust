@@ -1,0 +1,22 @@
+[package]
+name = "laravel-casts-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_json = "1"
+laravel-casts = { path = "..", features = ["mysql", "dynamic"] }
+
+[[bin]]
+name = "dynamic"
+path = "fuzz_targets/dynamic.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

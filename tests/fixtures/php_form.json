@@ -1,0 +1,342 @@
+{
+    "fields": [
+        {
+            "name": "purchased_on",
+            "type": "date",
+            "backend": {
+                "cast": "date:true"
+            }
+        },
+        {
+            "name": "renews_on",
+            "type": "date",
+            "backend": {
+                "cast": "date:true"
+            }
+        },
+        {
+            "name": "checked_on",
+            "type": "date",
+            "backend": {
+                "cast": "date:true"
+            }
+        },
+        {
+            "name": "pages",
+            "type": "number"
+        },
+        {
+            "name": "signed",
+            "type": "cb",
+            "backend": {
+                "cast": "boolean"
+            }
+        },
+        {
+            "name": "sealed",
+            "type": "cb",
+            "backend": {
+                "cast": "boolean"
+            }
+        },
+        {
+            "name": "boxed",
+            "type": "cb",
+            "backend": {
+                "cast": "boolean"
+            }
+        },
+        {
+            "name": "indexed",
+            "type": "cb",
+            "backend": {
+                "cast": "boolean"
+            }
+        },
+        {
+            "name": "reviewed",
+            "type": "cb",
+            "backend": {
+                "cast": "boolean"
+            }
+        },
+        {
+            "name": "lendable",
+            "type": "cb",
+            "backend": {
+                "cast": "boolean"
+            }
+        },
+        {
+            "name": "archived",
+            "type": "cb",
+            "backend": {
+                "cast": "boolean"
+            }
+        },
+        {
+            "name": "illustrated",
+            "type": "cb",
+            "backend": {
+                "cast": "boolean"
+            }
+        },
+        {
+            "name": "cover",
+            "type": "img"
+        },
+        {
+            "name": "spine",
+            "type": "img"
+        },
+        {
+            "name": "notes",
+            "type": "textarea"
+        },
+        {
+            "name": "binding",
+            "type": "select",
+            "backend": {
+                "cast": "string"
+            }
+        },
+        {
+            "name": "price",
+            "type": "number",
+            "backend": {
+                "cast": "float"
+            }
+        },
+        {
+            "name": "printed_month",
+            "type": "date",
+            "backend": {
+                "cast": "date:true,m/Y,m/Y,1"
+            },
+            "dateOptions": {
+                "precision": "month"
+            }
+        },
+        {
+            "name": "rating",
+            "type": "select",
+            "backend": {
+                "cast": "integer"
+            }
+        }
+    ],
+    "cases": [
+        {
+            "name": "a form as the screen sends it",
+            "form": {
+                "purchased_on": "04/03/2026",
+                "renews_on": "04/03/2027",
+                "checked_on": "21/07/2025",
+                "pages": 320,
+                "signed": true,
+                "sealed": false,
+                "binding": "hardcover",
+                "price": "19.5",
+                "rating": "4",
+                "printed_month": "11/2024",
+                "notes": "first edition",
+                "cover": "covers/1.jpg"
+            },
+            "stored": {
+                "purchased_on": "2026-03-04",
+                "renews_on": "2027-03-04",
+                "checked_on": "2025-07-21",
+                "pages": 320,
+                "signed": true,
+                "sealed": false,
+                "binding": "hardcover",
+                "price": 19.5,
+                "rating": 4,
+                "printed_month": "2024-11-01",
+                "notes": "first edition",
+                "cover": "covers/1.jpg"
+            },
+            "shown": {
+                "purchased_on": "04/03/2026",
+                "renews_on": "04/03/2027",
+                "checked_on": "21/07/2025",
+                "pages": 320,
+                "signed": true,
+                "sealed": false,
+                "binding": "hardcover",
+                "price": 19.5,
+                "rating": 4,
+                "printed_month": "11/2024",
+                "notes": "first edition",
+                "cover": "covers/1.jpg"
+            }
+        },
+        {
+            "name": "empty fields",
+            "form": {
+                "purchased_on": "",
+                "pages": "",
+                "price": "",
+                "rating": "",
+                "printed_month": "",
+                "signed": "",
+                "binding": ""
+            },
+            "stored": {
+                "purchased_on": null,
+                "pages": "",
+                "price": "",
+                "rating": "",
+                "printed_month": "",
+                "signed": "",
+                "binding": ""
+            },
+            "shown": {
+                "purchased_on": null,
+                "pages": "",
+                "price": "",
+                "rating": "",
+                "printed_month": null,
+                "signed": "",
+                "binding": ""
+            }
+        },
+        {
+            "name": "nothing typed",
+            "form": {
+                "purchased_on": null,
+                "price": null,
+                "rating": null,
+                "signed": null,
+                "printed_month": null
+            },
+            "stored": {
+                "purchased_on": null,
+                "price": null,
+                "rating": null,
+                "signed": null,
+                "printed_month": null
+            },
+            "shown": {
+                "purchased_on": null,
+                "price": null,
+                "rating": null,
+                "signed": null,
+                "printed_month": null
+            }
+        },
+        {
+            "name": "dates already stored",
+            "form": {
+                "purchased_on": "2026-03-04",
+                "renews_on": "2027-03-04 18:30:00",
+                "printed_month": "2024-11-01"
+            },
+            "stored": {
+                "purchased_on": "2026-03-04",
+                "renews_on": "2027-03-04",
+                "printed_month": "2024-11-01"
+            },
+            "shown": {
+                "purchased_on": "04/03/2026",
+                "renews_on": "04/03/2027",
+                "printed_month": "11/2024"
+            }
+        },
+        {
+            "name": "booleans as a form sends them",
+            "form": {
+                "signed": "on",
+                "sealed": "false",
+                "boxed": "yes",
+                "indexed": 1,
+                "reviewed": 0,
+                "lendable": "0",
+                "archived": "true",
+                "illustrated": "no"
+            },
+            "stored": {
+                "signed": true,
+                "sealed": false,
+                "boxed": true,
+                "indexed": true,
+                "reviewed": false,
+                "lendable": false,
+                "archived": true,
+                "illustrated": false
+            },
+            "shown": {
+                "signed": true,
+                "sealed": false,
+                "boxed": true,
+                "indexed": true,
+                "reviewed": false,
+                "lendable": false,
+                "archived": true,
+                "illustrated": false
+            }
+        },
+        {
+            "name": "numbers as text",
+            "form": {
+                "price": "250",
+                "rating": "5",
+                "pages": "12.5",
+                "binding": 8
+            },
+            "stored": {
+                "price": 250,
+                "rating": 5,
+                "pages": "12.5",
+                "binding": 8
+            },
+            "shown": {
+                "price": 250,
+                "rating": 5,
+                "pages": "12.5",
+                "binding": "8"
+            }
+        },
+        {
+            "name": "a date that is not one",
+            "form": {
+                "purchased_on": "99/99/9999",
+                "renews_on": "soon"
+            },
+            "stored": {
+                "purchased_on": "10007-06-07",
+                "renews_on": null
+            },
+            "shown": {
+                "purchased_on": "07/06/2007",
+                "renews_on": null
+            }
+        },
+        {
+            "name": "a month on the 31st",
+            "form": {
+                "printed_month": "04/2026"
+            },
+            "stored": {
+                "printed_month": "2026-04-01"
+            },
+            "shown": {
+                "printed_month": "04/2026"
+            }
+        },
+        {
+            "name": "what is not a field",
+            "form": {
+                "price": "0.75",
+                "unknown": "x",
+                "id": "drop me"
+            },
+            "stored": {
+                "price": 0.75
+            },
+            "shown": {
+                "price": 0.75
+            }
+        }
+    ]
+}
