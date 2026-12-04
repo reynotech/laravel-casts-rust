@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 - 2026-12-03
+
+### Breaking
+
+- Requires `laravel-rust` 0.2 (it was 0.1). There is no API change in this crate; a 0.1 application stays on 0.1.1.
+
 ## 0.1.1
 
 - Add: `ColumnCast`, the contract of a typed cast of your own: `type Repr` (what the column holds), `from_repr`, which may
